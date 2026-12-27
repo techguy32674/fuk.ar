@@ -62,6 +62,7 @@ main{margin:0 16px;padding-top:16px}ul{padding-left:22px}}
 #flow button:active{opacity:.6}
 #flow button:focus-visible{outline:2px solid #7db4ff;outline-offset:-3px;border-radius:50%}
 #flow .play{left:10px}#flow .info{right:10px}
+#flow button.done{display:none;bottom:auto;top:8px}
 #flow .st{display:inline-flex;gap:3px;align-items:center;height:18px;vertical-align:top}
 #flow .st svg{width:17px;height:17px;overflow:visible;filter:drop-shadow(0 1px 1px rgba(0,0,0,.8))}
 #flow .sh .st{margin:1px 0 7px}
@@ -69,14 +70,15 @@ main{margin:0 16px;padding-top:16px}ul{padding-left:22px}}
 #flow .sh i{margin-bottom:3px}
 @media(prefers-reduced-motion:reduce){#flow .in{transition:none}}
 /* Turn a phone sideways on the bookshelf and the books take over the screen */
-@media(orientation:landscape) and (max-height:500px) and (pointer:coarse){
-html:has(#bookshelf:not([hidden])){overflow:hidden;background:#000}
-#flow{position:fixed;inset:0;z-index:1000;height:auto;margin:0;border-radius:0;touch-action:none;animation:turn .45s ease-out}
-#flow .sh{touch-action:pan-y;overscroll-behavior:contain}
-#flow .cap{bottom:calc(8px + env(safe-area-inset-bottom))}
-#flow button{bottom:calc(8px + env(safe-area-inset-bottom))}
-#flow .play{left:max(14px,env(safe-area-inset-left))}
-#flow .info{right:max(14px,env(safe-area-inset-right))}
+@media(orientation:landscape) and (max-height:640px) and (pointer:coarse){
+html:not(.list):has(#bookshelf:not([hidden])){overflow:hidden;background:#000}
+html:not(.list) #flow{position:fixed;inset:0;z-index:1000;height:auto;margin:0;border-radius:0;touch-action:none;animation:turn .45s ease-out}
+html:not(.list) #flow .sh{touch-action:pan-y;overscroll-behavior:contain}
+html:not(.list) #flow .cap{bottom:calc(8px + env(safe-area-inset-bottom))}
+html:not(.list) #flow button{bottom:calc(8px + env(safe-area-inset-bottom))}
+html:not(.list) #flow .done{display:block;right:max(14px,env(safe-area-inset-right))}
+html:not(.list) #flow .play{left:max(14px,env(safe-area-inset-left))}
+html:not(.list) #flow .info{right:max(14px,env(safe-area-inset-right))}
 }
 @keyframes turn{from{opacity:0}}
 </style>
@@ -172,6 +174,7 @@ html:has(#bookshelf:not([hidden])){overflow:hidden;background:#000}
 <div class="cap"><div></div><div></div><div></div></div>
 <button type="button" class="play" aria-label="Play: flip through the books"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#fff" d="M12.5 9.5v13l10.5-6.5z"/></svg></button>
 <button type="button" class="info" aria-label="Read the review"><svg viewBox="0 0 32 32" aria-hidden="true"><text x="16" y="23" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="700" font-size="20" fill="#fff">i</text></svg></button>
+<button type="button" class="done" aria-label="Close and show the list"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 11l10 10M21 11L11 21" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="fw" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#e9e9ec"/><stop offset=".52" stop-color="#c3c4c9"/><stop offset="1" stop-color="#f2f2f4"/></linearGradient><linearGradient id="fg" x2="0" y2="1"><stop offset="0" stop-color="#e6bd55"/><stop offset=".5" stop-color="#b98922"/><stop offset=".52" stop-color="#95690f"/><stop offset="1" stop-color="#c99a33"/></linearGradient><clipPath id="fh"><path d="M0 0h10v20H0z"/></clipPath></defs></svg>
 <input type="range" min="0" value="0" step="1" aria-label="Scroll through the books. Press Enter to read the review">
 </div>
@@ -713,6 +716,10 @@ play.addEventListener("click", () => {
   const next = () => box.clientWidth ? go(Math.round(to) >= last ? 0 : Math.round(to) + 1) : stop();
   next(); timer = setInterval(next, 1800);
 });
+// The full-screen view comes back the next time the phone is turned.
+const side = matchMedia("(orientation:landscape) and (max-height:640px) and (pointer:coarse)"), root = document.documentElement;
+box.querySelector(".done").addEventListener("click", () => { root.classList.add("list"); box.scrollIntoView({block: "center"}); });
+side.addEventListener("change", () => root.classList.remove("list"));
 box.querySelector(".info").addEventListener("click", () => { stop(); flip(Math.round(to)); });
 new ResizeObserver(() => { if (!box.clientWidth) return; zoom = box.clientHeight / 410; box.style.setProperty("--z", zoom); draw(); }).observe(box);
 draw();
