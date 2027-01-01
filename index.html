@@ -81,9 +81,23 @@ html:not(.list) #flow .play{left:max(14px,env(safe-area-inset-left))}
 html:not(.list) #flow .info{right:max(14px,env(safe-area-inset-right))}
 }
 @keyframes turn{from{opacity:0}}
+/* Old number ticker: delete this block and the #ticker div to remove */
+:root{--tick:104px}
+#ticker{height:var(--tick);overflow:hidden;background:#000;color:#fff;display:flex;align-items:center;white-space:nowrap;font-size:60px;font-weight:700;line-height:1}
+#ticker div{display:flex;flex:none;animation:tick 32s linear infinite}
+#ticker:hover div,#ticker:focus-within div{animation-play-state:paused}
+#ticker span{flex:none;padding-right:1.6em}
+#ticker a{color:#fff}
+#ticker a:focus-visible{outline-color:#fff}
+@keyframes tick{to{transform:translateX(-50%)}}
+nav{top:calc(44px + var(--tick))}
+section{scroll-margin-top:calc(300px + var(--tick))}
+@media(max-width:620px){:root{--tick:80px}#ticker{font-size:44px}#ticker div{animation-duration:26s}}
+@media(prefers-reduced-motion:reduce){#ticker{height:auto;min-height:var(--tick);padding:14px 16px;white-space:normal;font-size:26px}#ticker div{animation:none;flex:1}#ticker span{flex:1;padding:0}#ticker span+span{display:none}nav{top:calc(64px + var(--tick))}}
 </style>
 </head>
 <body>
+<div id="ticker" role="region" aria-label="Phone number change"><div><span>Have +1 (415) 725 1774 for Timo? That number is dead. Delete it and email <a href="mailto:timo@fuk.ar">timo@fuk.ar</a> for the new one.</span><span aria-hidden="true">Have +1 (415) 725 1774 for Timo? That number is dead. Delete it and email <a href="mailto:timo@fuk.ar" tabindex="-1">timo@fuk.ar</a> for the new one.</span></div></div>
 <nav><a href="#home">Timo Fukar</a>
 <ul>
 <li><a href="#about">About</a></li>
